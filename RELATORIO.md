@@ -38,7 +38,7 @@
 
 4-Sincronize a frequência de rotação das trajetórias (eu percebi a frequencia de um ciclo por 12 s ). Para isso, seria necessário ajustar a velocidade exclusiva de movimentação dos coelhos por trajetória, de modo que todos os coelhos concluíssem uma volta sob o mesmo período de tempo. Foi utilizada a relação velocidade do coelho = tamanho da trajetória / 12.
 
-5-Utilize transformações matriciais para a realização dos movimentos dos coelhos.A matriz de translação foi responsável por deslocar o coelho ao longo da trajetória e por fazer o coelho subir e descer em seu movimento, a matriz de rotação no eixo Y foi utilizada para orientar coelhos para a direção correta da trajetória 
+5-Utilize transformações matriciais para a realização dos movimentos dos coelhos.A matriz de translação foi responsável por deslocar o coelho ao longo da trajetória e por fazer o coelho subir e descer em seu movimento, a matriz de rotação no eixo Y foi utilizada para orientar coelhos para a direção correta da trajetória, a matriz de rotação no eixo X foi utilizada para criar uma ilusão de balanço na animação de pulo do coelho e a matriz de escala serviu para austar tamanhos dos objetos no espaço virtual.
 
 ## Principais dificuldades encontradas durante o desenvolvimento (formato livre)
 
