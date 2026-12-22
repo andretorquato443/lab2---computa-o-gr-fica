@@ -16,6 +16,7 @@ uniform mat4 projection;
 #define SPHERE 0
 #define BUNNY  1
 #define PLANE  2
+#define BROWN_BERET_SURFACE 7
 uniform int object_id;
 
 // O valor de saída ("out") de um Fragment Shader é a cor final do fragmento.
@@ -63,6 +64,21 @@ void setSurfaceParams()
         specularTint    = 0.0;
         anisotropic     = 0.0;
         sheen           = 8.0;
+        sheenTint       = 0.0;
+        clearcoat       = 0.0;
+        clearcoatGloss  = 1.0;
+    }
+    else if ( surface_type == 7 )
+    {
+        // Brown fabric / beret
+        baseColor       = vec3(0.24, 0.10, 0.035);
+        metallic        = 0.0;
+        subsurface      = 0.0;
+        specular        = 0.25;
+        roughness       = 0.9;
+        specularTint    = 0.0;
+        anisotropic     = 0.0;
+        sheen           = 0.35;
         sheenTint       = 0.0;
         clearcoat       = 0.0;
         clearcoatGloss  = 1.0;
@@ -272,7 +288,7 @@ void main()
         // Materiais Disney definidos por surface_type.
         Kd = baseColor;
         Ks = vec3(0.0,0.0,0.0);
-        Ka = Kd / 2;
+        Ka = Kd * 0.18;
         q = 1.0;
     }
     else if ( object_id == PLANE )
@@ -280,7 +296,7 @@ void main()
         // Superfície de terra marrom fosca.
         Kd = terra;
         Ks = vec3(0.05,0.05,0.05);
-        Ka = Kd / 2;
+        Ka = Kd * 0.18;
         q = 4.0;
     }
     else // Objeto desconhecido = preto

@@ -19,6 +19,7 @@
 #include <cstdio>
 #include <cstdlib>
 
+
 // Headers abaixo são específicos de C++
 #include <set>
 #include <map>
@@ -38,6 +39,7 @@
 // Headers da biblioteca GLM: criação de matrizes e vetores.
 #include <glm/mat4x4.hpp>
 #include <glm/vec4.hpp>
+#include <glm/vec2.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
 // Headers da biblioteca para carregar modelos obj
@@ -190,9 +192,9 @@ bool g_MiddleMouseButtonPressed = false; // Análogo para botão do meio do mous
 // usuário através do mouse (veja função CursorPosCallback()). A posição
 // efetiva da câmera é calculada dentro da função main(), dentro do loop de
 // renderização.
-float g_CameraTheta = 0.0f; // Ângulo no plano ZX em relação ao eixo Z
-float g_CameraPhi = 0.3f;   // Ângulo em relação ao eixo Y
-float g_CameraDistance = 3.5f; // Distância da câmera para a origem
+float g_CameraTheta = 0.0f;
+float g_CameraPhi = 0.65f;
+float g_CameraDistance = 17.0f;
 
 // Variáveis que controlam rotação do antebraço
 float g_ForearmAngleZ = 0.0f;
@@ -245,7 +247,7 @@ int main(int argc, char* argv[])
     // Criamos uma janela do sistema operacional, com 800 colunas e 600 linhas
     // de pixels, e com título "INF01047 ...".
     GLFWwindow* window;
-    window = glfwCreateWindow(800, 600, "INF01047 - Seu Cartao - Seu Nome", NULL, NULL);
+    window = glfwCreateWindow(800, 600, "INF01047 - 600986 - André Torquato Pedreira", NULL, NULL);
     if (!window)
     {
         glfwTerminate();
@@ -365,8 +367,8 @@ int main(int argc, char* argv[])
 
         // Note que, no sistema de coordenadas da câmera, os planos near e far
         // estão no sentido negativo! Veja slides 176-204 do documento Aula_09_Projecoes.pdf.
-        float nearplane = -0.1f;  // Posição do "near plane"
-        float farplane  = -10.0f; // Posição do "far plane"
+        float nearplane = -0.1f;
+        float farplane  = -50.0f;
 
         if (g_UsePerspectiveProjection)
         {
@@ -400,36 +402,353 @@ int main(int argc, char* argv[])
         #define SPHERE 0
         #define BUNNY  1
         #define PLANE  2
+        #define BROWN_BERET_SURFACE 7
 
         #define GOLD_SURFACE         1
         #define BLUE_PLASTIC_SURFACE 3
         #define RED_VELVET_SURFACE   4
         #define JADE_SURFACE         6
 
-        // Desenhamos o modelo da esfera
-        model = Matrix_Translate(-2.0f,0.0f,0.0f);
-        glUniformMatrix4fv(g_model_uniform, 1 , GL_FALSE , glm::value_ptr(model));
-        glUniform1i(g_object_id_uniform, SPHERE);
-        glUniform1i(g_surface_type_uniform, RED_VELVET_SURFACE);
-        DrawVirtualObject("the_sphere");
 
-        // Desenhamos três coelhos com as cores verde, dourada e azul.
-        const int bunny_surfaces[3] = {
-            JADE_SURFACE,
-            GOLD_SURFACE,
-            BLUE_PLASTIC_SURFACE
-        };
-        for (int i = 0; i < 3; ++i)
+
+// =====================================================
+// BANDEIRA DO BRASIL FORMADA POR COELHOS
+// Verdes: retangulo | Dourados: losango | Azuis: circulo
+// =====================================================
+
+const float PI = 3.14159265f;
+float currentTime = (float)glfwGetTime();
+
+const int bunny_counts[3] = {24, 14, 8};
+
+const int bunny_surfaces[3] = {
+    JADE_SURFACE,
+    GOLD_SURFACE,
+    BLUE_PLASTIC_SURFACE
+};
+
+const float jump_height = 0.95f;
+const float jump_period = 1.6f;
+
+// Rotacao lenta da bandeira inteira
+float rotation = 0.0f ;
+
+float cosR = cos(rotation);
+float sinR = sin(rotation);
+
+// -----------------------------------------------------
+// DIMENSOES DAS TRES FORMAS
+// -----------------------------------------------------
+
+// Retangulo verde
+const float rectW = 9.2f;
+const float rectD = 7.0f;
+
+// Losango dourado
+const float diamondW = 7.25f;
+const float diamondD = 5.45f;
+
+// Circulo azul
+const float blueRadius = 2.70f;
+
+
+// =====================================================
+// POSICAO DOS COELHOS COM ESPACAMENTO UNIFORME
+// =====================================================
+
+
+
+for (int ring = 0; ring < 3; ring++)
+{
+    int count = bunny_counts[ring];
+
+    // ---------------------------------------------
+    // CONSTRUCAO DA TRAJETORIA
+    // ---------------------------------------------
+
+    std::vector<glm::vec2> pathPoints;
+
+    if (ring == 0 || ring == 1)
+    {
+        glm::vec2 vertices[4];
+
+        if (ring == 0)
         {
-            model = Matrix_Translate(2.0f * i,0.0f,0.0f);
-            glUniformMatrix4fv(g_model_uniform, 1 , GL_FALSE , glm::value_ptr(model));
-            glUniform1i(g_object_id_uniform, BUNNY);
-            glUniform1i(g_surface_type_uniform, bunny_surfaces[i]);
-            DrawVirtualObject("the_bunny");
+            vertices[0] = glm::vec2(-rectW, -rectD);
+            vertices[1] = glm::vec2( rectW, -rectD);
+            vertices[2] = glm::vec2( rectW,  rectD);
+            vertices[3] = glm::vec2(-rectW,  rectD);
+        }
+        else
+        {
+            vertices[0] = glm::vec2(0.0f, -diamondD);
+            vertices[1] = glm::vec2(diamondW, 0.0f);
+            vertices[2] = glm::vec2(0.0f, diamondD);
+            vertices[3] = glm::vec2(-diamondW, 0.0f);
         }
 
+        const float cornerCut = 0.18f;
+        const int samplesPerPiece = 100;
+
+        // 8 pecas: 4 retas e 4 curvas
+        for (int piece = 0; piece < 8; piece++)
+        {
+            int vertex = piece / 2;
+
+            for (int s = 0; s <= samplesPerPiece; s++)
+            {
+                if (piece > 0 && s == 0)
+                    continue;
+
+                float u = (float)s / samplesPerPiece;
+
+                glm::vec2 position;
+
+                if (piece % 2 == 0)
+                {
+                    // TRECHO RETO
+                    glm::vec2 a = vertices[vertex];
+                    glm::vec2 b = vertices[(vertex + 1) % 4];
+
+                    glm::vec2 start =
+                        a + (b - a) * cornerCut;
+
+                    glm::vec2 end =
+                        b + (a - b) * cornerCut;
+
+                    position = start + (end - start) * u;
+                }
+                else
+                {
+                    // CURVA APENAS NO CANTO
+                    int k = (vertex + 1) % 4;
+
+                    glm::vec2 previous = vertices[(k + 3) % 4];
+                    glm::vec2 current = vertices[k];
+                    glm::vec2 next = vertices[(k + 1) % 4];
+
+                    glm::vec2 start =
+                        current + (previous - current) * cornerCut;
+
+                    glm::vec2 end =
+                        current + (next - current) * cornerCut;
+
+                    position =
+                        (1.0f-u)*(1.0f-u)*start +
+                        2.0f*(1.0f-u)*u*current +
+                        u*u*end;
+                }
+
+                pathPoints.push_back(position);
+            }
+        }
+    }
+    else
+    {
+        // CIRCULO AZUL
+        const int samples = 800;
+
+        for (int s = 0; s <= samples; s++)
+        {
+            float angle = 2.0f * PI * (float)s / samples;
+
+            pathPoints.push_back(glm::vec2(
+                blueRadius * cos(angle),
+                blueRadius * sin(angle)
+            ));
+        }
+    }
+
+    // ---------------------------------------------
+    // TABELA DE DISTANCIAS ACUMULADAS
+    // ---------------------------------------------
+
+    std::vector<float> cumulativeLength(pathPoints.size(), 0.0f);
+
+    for (size_t j = 1; j < pathPoints.size(); j++)
+    {
+        glm::vec2 delta = pathPoints[j] - pathPoints[j-1];
+
+        float segmentLength = sqrt(
+            delta.x * delta.x +
+            delta.y * delta.y
+        );
+
+        cumulativeLength[j] =
+            cumulativeLength[j-1] + segmentLength;
+    }
+
+    float pathLength = cumulativeLength.back();
+
+    // Cada camada completa uma volta em exatamente 12 segundos.
+    float bunnySpeed = pathLength / 12.0f;
+
+    // ---------------------------------------------
+    // POSICIONAMENTO DOS COELHOS
+    // ---------------------------------------------
+
+    for (int i = 0; i < count; i++)
+    {
+        // Cada coelho recebe uma distancia igualmente espacada.
+        float distance = fmod(
+            ((float)i / count) * pathLength +
+            bunnySpeed * currentTime,
+            pathLength
+        );
+
+        // Encontramos o trecho correspondente a essa distancia.
+        auto it = std::lower_bound(
+            cumulativeLength.begin(),
+            cumulativeLength.end(),
+            distance
+        );
+
+        size_t index = it - cumulativeLength.begin();
+
+        if (index == 0)
+            index = 1;
+
+        glm::vec2 p0 = pathPoints[index - 1];
+        glm::vec2 p1 = pathPoints[index];
+
+        float segmentLength =
+            cumulativeLength[index] -
+            cumulativeLength[index - 1];
+
+        float localT = 0.0f;
+
+        if (segmentLength > 0.0f)
+        {
+            localT =
+                (distance - cumulativeLength[index - 1]) /
+                segmentLength;
+        }
+
+        glm::vec2 position = p0 + (p1 - p0) * localT;
+
+        glm::vec2 tangent = p1 - p0;
+
+        float x = position.x;
+        float z = position.y;
+
+        float dx = tangent.x;
+        float dz = tangent.y;
+
+        // -----------------------------------------
+        // ROTACAO DA FORMACAO
+        // -----------------------------------------
+
+        float rotatedX = cosR * x + sinR * z;
+        float rotatedZ = -sinR * x + cosR * z;
+
+        float rotatedDX = cosR * dx + sinR * dz;
+        float rotatedDZ = -sinR * dx + cosR * dz;
+
+        float bunnyAngle = atan2(rotatedDX, rotatedDZ) + PI/2.0f;
+
+        // -----------------------------------------
+        // ANIMACAO DO SALTO
+        // -----------------------------------------
+
+        float phase = fmod(
+            currentTime / jump_period + (float)i / count,
+            1.0f
+        );
+
+        float jump = 0.0f;
+        float kick = 0.0f;
+        float jumpForward = 0.0f;
+
+        // O coelho permanece no ar durante 90% do ciclo.
+        if (phase > 0.05f && phase < 0.95f)
+        {
+            float jumpTime = (phase - 0.05f) / 0.90f;
+
+            // Salto simétrico: subida e descida duram o mesmo tempo.
+            jump = jump_height * (
+                1.0f - pow(abs(2.0f * jumpTime - 1.0f), 6.0f)
+            );
+
+            // Balanço do corpo durante o salto.
+            kick = 0.25f * sin(2.0f * PI * jumpTime);
+
+            // Impulso para frente, acompanhando a trajetória.
+            jumpForward = 0.30f * sin(PI * jumpTime);
+        }
+
+        // Direcao horizontal do movimento
+        float tangentLength = sqrt(
+            rotatedDX * rotatedDX +
+            rotatedDZ * rotatedDZ
+        );
+
+        float forwardX = rotatedDX / tangentLength;
+        float forwardZ = rotatedDZ / tangentLength;
+
+        // Deslocamento para frente durante o salto
+        float jumpX = rotatedX + forwardX * jumpForward;
+        float jumpZ = rotatedZ + forwardZ * jumpForward;
+
+        // -----------------------------------------
+        // DESENHO
+        // -----------------------------------------
+
+        glm::mat4 model = Matrix_Identity();
+
+        model = Matrix_Translate(
+            jumpX,
+            jump,
+            jumpZ
+        );
+
+        model = model * Matrix_Rotate_Y(bunnyAngle);
+        model = model * Matrix_Rotate_Z(kick);
+
+        glUniformMatrix4fv(
+            g_model_uniform,
+            1,
+            GL_FALSE,
+            glm::value_ptr(model)
+        );
+
+        glUniform1i(g_object_id_uniform, BUNNY);
+
+        glUniform1i(
+            g_surface_type_uniform,
+            bunny_surfaces[ring]
+        );
+
+        DrawVirtualObject("the_bunny");
+
+        // -----------------------------------------
+        // BOINA MARROM
+        // -----------------------------------------
+
+        glm::mat4 hatModel = model;
+
+        // Posicao local aproximada da boina.
+        // Pode precisar de ajuste conforme o bunny.obj.
+        hatModel = hatModel * Matrix_Translate(-0.7f, 0.61f, 0.12f);
+
+        // Achatando a esfera para formar a boina.
+        hatModel = hatModel * Matrix_Scale(0.35f, 0.17f, 0.35f);
+
+        glUniformMatrix4fv(
+            g_model_uniform,
+            1,
+            GL_FALSE,
+            glm::value_ptr(hatModel)
+        );
+
+        glUniform1i(g_object_id_uniform, SPHERE);
+        glUniform1i(g_surface_type_uniform, BROWN_BERET_SURFACE);
+
+        DrawVirtualObject("the_sphere");
+    }
+}
+
         // Desenhamos o plano do chão
-        model = Matrix_Translate(0.0f,-1.0f,0.0f) * Matrix_Scale(4.0f,1.0f,4.0f);
+        model = Matrix_Translate(0.0f,-1.0f,0.0f) * Matrix_Scale(20.0f,1.0f,20.0f);
         glUniformMatrix4fv(g_model_uniform, 1 , GL_FALSE , glm::value_ptr(model));
         glUniform1i(g_object_id_uniform, PLANE);
         DrawVirtualObject("the_plane");
