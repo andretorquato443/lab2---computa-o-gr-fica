@@ -6,8 +6,8 @@
 
 ## Dados do aluno
 
-- **Cartão UFRGS**: <mark>`<preencher>`</mark>
-- **Nome**: <mark>`<preencher>`</mark>
+- **Cartão UFRGS**: <mark>`600986`</mark>
+- **Nome**: <mark>`André Torquato Pedreira`</mark>
 
 ## Passos que eu segui para resolver o problema especificado (em formato de *"prompt"*)
 
@@ -30,19 +30,21 @@
 > - Novamente, lembre-se que você *não pode utilizar ferramentas
 >   de IA para escrever este relatório*
 
-<mark>`<preencher>`</mark>
+Defina três principais trajetórias para os coelhos utilizados na solução do problema: 24 coelhos verdes percorrerão uma trajetoria retangular, em seu interior, 14 coelhos amarelos percorrerão uma trajetória em formato de losango , em seu interior, 8 coelhos azuis percorrerão uma trajetória circular.
+
+A trajetória em formato de losango e retângulo deve possuir uma suavização (curva suave) quando um coelho passar por suas quinas, portanto utilize uma curva de Bezier quadrática para satisfazer esse objetivo em seu código.
 
 ## Principais dificuldades encontradas durante o desenvolvimento (formato livre)
 
-<mark>`<preencher>`</mark>
+<mark>Foi difícil conseguir replicar a suavidade da descida dos coelhos representados no vídeo de modelo e conseguir replicar o exato moviemnto do balanço do coelho ao longo de sua animação de pulo.  </mark>
 
 ## Você acha que conseguiu resolver o problema de forma adequada?
 
-<mark>`<preencher>`</mark>
+<mark>Por falta de tempo, não pude concluir com perfeição a descida suavizada do coelho em sua animação de pulo, porém considerando todo o trabalho acho que resolvi a maior parte dos problemas de forma adequada.</mark>
 
 ## Se você quiser compartilhar mais alguma coisa, coloque aqui:
 
-<mark>`<preencher>`</mark>
+<mark>`Houve uma diferença muito sutil no contraste da iluminação utilizada pelo meu modelo e o modelo do vídeo. Mesmo assim, tentei deixar o mais parecido possível ajustando pequenas variáveis de iluminação no fragment shader.`</mark>
 
 ## Se você possui alguma sugestão para o professor sobre esta atividade, coloque aqui:
 
