@@ -30,9 +30,15 @@
 > - Novamente, lembre-se que você *não pode utilizar ferramentas
 >   de IA para escrever este relatório*
 
-Defina três principais trajetórias para os coelhos utilizados na solução do problema: 24 coelhos verdes percorrerão uma trajetoria retangular, em seu interior, 14 coelhos amarelos percorrerão uma trajetória em formato de losango , em seu interior, 8 coelhos azuis percorrerão uma trajetória circular.
+1-Defina três principais trajetórias para os coelhos utilizados na solução do problema: 24 coelhos verdes percorrerão uma trajetoria retangular, em seu interior, 14 coelhos amarelos percorrerão uma trajetória em formato de losango , em seu interior, 8 coelhos azuis percorrerão uma trajetória circular. Todas as trajetórias terão sentido horário.
 
-A trajetória em formato de losango e retângulo deve possuir uma suavização (curva suave) quando um coelho passar por suas quinas, portanto utilize uma curva de Bezier quadrática para satisfazer esse objetivo em seu código.
+2-A trajetória em formato de losango e retângulo deve possuir uma suavização (curva suave) quando um coelho passar por suas quinas, portanto utilize curvas de Bezier quadráticas no lugar dos vértices das trajetórias para conectar as suas laterais. 
+
+3-Garanta que há um espaçamento uniforme entre os coelhos para cada trajetória individual. Para isso, utilize a técnica de parametrização por comprimento de arco, onde se calcula a posição inicial de cada coelho em sua traejtória considerando fatores como: quantidade de coelhos na trajetória, velocidade do coelho e comprimento total da trajetória.
+
+4-Sincronize a frequência de rotação das trajetórias (eu percebi a frequencia de um ciclo por 12 s ). Para isso, seria necessário ajustar a velocidade exclusiva de movimentação dos coelhos por trajetória, de modo que todos os coelhos concluíssem uma volta sob o mesmo período de tempo. Foi utilizada a relação velocidade do coelho = tamanho da trajetória / 12.
+
+5-Utilize transformações matriciais para a realização dos movimentos dos coelhos.A matriz de translação foi responsável por deslocar o coelho ao longo da trajetória e por fazer o coelho subir e descer em seu movimento, a matriz de rotação no eixo Y foi utilizada para orientar coelhos para a direção correta da trajetória 
 
 ## Principais dificuldades encontradas durante o desenvolvimento (formato livre)
 
